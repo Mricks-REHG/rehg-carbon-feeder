@@ -1215,7 +1215,7 @@
   <!-- ========================================================================= -->
   <script>
     const DEFAULT_SUPABASE_URL = 'https://ruvyxmpokjdzkagbltac.supabase.co';
-    const DEFAULT_SUPABASE_KEY = 'sb_publishable_VqSYbTVnxowgrMeRH3xWLw_UgcJohXH';
+    const DEFAULT_SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ1dnl4bXBva2pkemthZ2JsdGFjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ4NzMyNjQsImV4cCI6MjExMDQ0OTI2NH0.boILrcxFURxXBL6zvWgTaMZHFkO8QmfUMq2X1B1XugQ';
     const DEFAULT_VENUE_ID = 'CARBON_HQ';
 
     const REHG_RECOMMENDED_GUARDRAILS = {
@@ -1457,7 +1457,9 @@
         return readLocalScopedCache(tableName);
       }
       try {
-        let q = state.sb.from(tableName).select('*').eq('venue_id', state.venueId);
+        const isUuidVenue = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(state.venueId || '').trim());
+      let q = state.sb.from(tableName).select('*');
+      if (isUuidVenue) q = q.eq('venue_id', state.venueId);
         if (orderCol) q = q.order(orderCol, { ascending: false });
         if (limitCount) q = q.limit(limitCount);
         const { data, error } = await q;
